@@ -15,13 +15,12 @@ import { motion, AnimatePresence } from "motion/react";
 interface PlanningRecommendationsProps {
   recommendations: RecommendationsType | null;
   isLoading: boolean;
-  isAiEngine: boolean; // True if powered by actual server-side Gemini, false if rule fallback
+  isAiEngine?: boolean;
 }
 
 export default function PlanningRecommendations({ 
   recommendations, 
-  isLoading, 
-  isAiEngine 
+  isLoading 
 }: PlanningRecommendationsProps) {
   const [activeTab, setActiveTab] = useState<"overview" | "activities" | "clothing" | "safety">("overview");
 
@@ -67,11 +66,11 @@ export default function PlanningRecommendations({
         {/* Engine status indicator */}
         <div className="shrink-0 flex items-center space-x-2 bg-slate-900 border border-slate-800 rounded-full px-3 py-1.5 text-xs">
           <span className="relative flex h-2 w-2">
-            <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${isAiEngine ? "bg-emerald-400" : "bg-indigo-400"}`} />
-            <span className={`relative inline-flex rounded-full h-2 w-2 ${isAiEngine ? "bg-emerald-500" : "bg-indigo-500"}`} />
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 bg-indigo-400" />
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-indigo-500" />
           </span>
           <span className="font-mono font-medium text-slate-300">
-            {isAiEngine ? "Gemini-3.5-Flash Active" : "Local Rule-Engine"}
+            Rule-Engine Active
           </span>
         </div>
       </div>

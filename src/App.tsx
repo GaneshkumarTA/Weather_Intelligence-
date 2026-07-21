@@ -12,6 +12,7 @@ import CitySearch from "./components/CitySearch";
 import CurrentWeather from "./components/CurrentWeather";
 import ForecastWeather from "./components/ForecastWeather";
 import PlanningRecommendations from "./components/PlanningRecommendations";
+import { generateLocalRecommendations } from "./utils/recommendationsHelper";
 import { motion, AnimatePresence } from "motion/react";
 
 // Default fallback city on very first load
@@ -28,7 +29,6 @@ export default function App() {
   const [selectedCity, setSelectedCity] = useState<GeocodingResult | null>(null);
   const [weatherData, setWeatherData] = useState<WeatherData | null>(null);
   const [recommendations, setRecommendations] = useState<RecommendationsType | null>(null);
-  const [isAiEngine, setIsAiEngine] = useState(false);
 
   // Loading states
   const [isLoadingWeather, setIsLoadingWeather] = useState(false);
@@ -83,31 +83,17 @@ export default function App() {
         setWeatherData(structuredWeather);
         setIsLoadingWeather(false);
 
-        // Fetch AI recommendations from server-side route
+        // Generate planning recommendations directly client-side with no AI API calls
         try {
-          const recRes = await fetch("/api/recommendations", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-              city: selectedCity.name,
-              currentTemp: structuredWeather.current.temperature_2m,
-              weatherCode: structuredWeather.current.weather_code,
-              dailyForecast: structuredWeather.daily
-            })
-          });
-
-          if (!recRes.ok) {
-            throw new Error("Server failed to generate recommendations.");
-          }
-
-          const recJson = await recRes.json();
-          setRecommendations(recJson.recommendations);
-          setIsAiEngine(recJson.isAi);
+          const localRecs = generateLocalRecommendations(
+            selectedCity.name,
+            structuredWeather.current.temperature_2m,
+            structuredWeather.current.weather_code
+          );
+          setRecommendations(localRecs);
         } catch (recError) {
-          console.error("AI recommendation endpoint error:", recError);
-          setError("Weather was loaded, but AI recommendations failed to generate. A rule-based fallback will load.");
+          console.error("Local recommendation generation error:", recError);
+          setError("Weather was loaded, but planning recommendations failed to generate.");
         } finally {
           setIsLoadingRecommendations(false);
         }
@@ -142,7 +128,7 @@ export default function App() {
           
           <div className="flex items-center space-x-2 bg-slate-950 border border-slate-850 rounded-full px-3.5 py-1 text-xs text-slate-400 font-medium">
             <BrainCircuit className="h-4 w-4 text-indigo-400 animate-pulse" />
-            <span className="hidden sm:inline">AI Optimization Powered</span>
+            <span className="hidden sm:inline">Strategic Intel Powered</span>
           </div>
         </div>
       </header>
@@ -227,13 +213,12 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Right Column (AI Planning Recommendations bento) */}
+              {/* Right Column (Planning Recommendations bento) */}
               <div className="lg:col-span-1" id="dashboard-right-column">
                 <div className="sticky top-24 bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-xl">
                   <PlanningRecommendations 
                     recommendations={recommendations} 
                     isLoading={isLoadingRecommendations} 
-                    isAiEngine={isAiEngine}
                   />
                 </div>
               </div>
@@ -263,7 +248,7 @@ export default function App() {
           <div className="flex gap-4">
             <span className="hover:text-slate-300 transition-colors cursor-pointer">Open-Meteo API</span>
             <span className="text-slate-800">•</span>
-            <span className="hover:text-slate-300 transition-colors cursor-pointer">Gemini Models</span>
+            <span className="hover:text-slate-300 transition-colors cursor-pointer">Rule Engine</span>
           </div>
         </div>
       </footer>
